@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🛒 Pedido - Ferretería</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 15px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            font-size: 1.8em;
+        }
+        .subtitulo {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        /* Layout: productos + carrito */
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .productos-section {
+            flex: 3;
+            min-width: 300px;
+        }
+        .carrito-section {
+            flex: 1.2;
+            min-width: 280px;
+            background: #f8f9fc;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #e4e7ed;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        /* Buscador */
+        .buscador {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .buscador input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: 0.3s;
+        }
+        .buscador input:focus {
+            border-color: #2a7de1;
+            outline: none;
+        }
+        .buscador .contador {
+            color: #555;
+            font-size: 0.9em;
+            background: #eef2f7;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        /* Grid productos */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .producto {
+            background: #fafbfc;
+            border: 1px solid #e4e7ed;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.2s;
+        }
+        .producto:hover {
+            border-color: #2a7de1;
+        }
+        .producto img {
+            width: 100%;
+            height: 140px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: #fff;
+            border: 1px solid #eee;
+        }
+        .producto .sin-img {
+            width: 100%;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f0f0;
+            border-radius: 6px;
+            color: #999;
+            font-size: 0.8em;
+        }
+        .producto .info {
+            flex: 1;
+            margin: 8px 0;
+        }
+        .producto .nombre {
+            font-weight: 600;
+            font-size: 0.85em;
+            color: #1a1a2e;
+            line-height: 1.3;
+        }
+        .producto .codigo {
+            font-size: 0.7em;
+            color: #777;
+        }
+        .producto .precio {
+            font-weight: 700;
+            color: #2a7de1;
+            font-size: 1em;
+            margin-top: 4px;
+        }
+        .producto .acciones {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .producto .acciones input {
+            width: 55px;
+            padding: 4px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .btn-agregar {
+            background: #2a7de1;
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            flex: 1;
+        }
+        .btn-agregar:hover {
+            background: #1a5cb0;
+        }
+        .btn-agregar:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        /* Carrito */
+        .carrito-section h2 {
+            font-size: 1.3em;
+            color: #1a1a2e;
+            border-bottom: 2px solid #2a7de1;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .carrito-vacio {
+            color: #999;
+            text-align: center;
+            padding: 20px 0;
+        }
+        .carrito-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px dashed #ddd;
+            font-size: 0.85em;
+        }
+        .carrito-item .item-nombre {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .carrito-item .item-precio {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .carrito-item .item-eliminar {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 1.1em;
+            padding: 0 4px;
+        }
+        .carrito-total {
+            font-size: 1.3em;
+            font-weight: 700;
+            text-align: right;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 2px solid #1a1a2e;
+        }
+        .btn-whatsapp {
+            background: #25D366;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+        .btn-whatsapp:hover {
+            background: #1da851;
+        }
+        .btn-vaciar {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 6px;
+            font-size: 0.85em;
+        }
+        .btn-vaciar:hover {
+            background: #c0392b;
+        }
+
+        .sin-resultados {
+            text-align: center;
+            color: #888;
+            padding: 30px 0;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+            .carrito-section {
+                position: static;
+            }
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🛒 Pedido de Productos</h1>
+    <p class="subtitulo">Busca productos, agrega al carrito y envía tu pedido por WhatsApp</p>
+
+    <div class="main-layout">
+        <!-- Sección de productos -->
+        <div class="productos-section">
+            <div class="buscador">
+                <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, código o descripción..." oninput="filtrarProductos()" />
+                <span class="contador" id="contador">0 productos</span>
+            </div>
+            <div id="grid-productos" class="grid"></div>
+        </div>
+
+        <!-- Carrito -->
+        <div class="carrito-section" id="carrito-section">
+            <h2>🛒 Carrito <span id="carrito-cantidad">0</span></h2>
+            <div id="carrito-contenido">
+                <div class="carrito-vacio">No hay productos en el carrito</div>
+            </div>
+            <div class="carrito-total" id="carrito-total">Total: $0.00</div>
+            <button class="btn-whatsapp" onclick="enviarWhatsApp()">📨 Enviar Pedido por WhatsApp</button>
+            <button class="btn-vaciar" onclick="vaciarCarrito()">🗑️ Vaciar Carrito</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===================== DATOS COMPLETOS =====================
+    // Combinamos ambas hojas
+    const productosData = [
+        // Hoja "Productos" (ferretería)
+        { nombre: "ABRAZADERA 10-12mm metalica", descripcion: "", codigo: "3000", precio: 0 },
+        { nombre: "ABRAZADERA 12-22mm metalica", descripcion: "", codigo: "3001", precio: 0 },
+        { nombre: "Abrazadera 7MM 8/12 metalica", descripcion: "", codigo: "3002", precio: 0 },
+        { nombre: "Abrazaderas 1/2\" plasticas para caño", descripcion: "", codigo: "3003", precio: 0 },
+        { nombre: "Abrazaderas 3/4\" plasticas para caño", descripcion: "", codigo: "3004", precio: 0 },
+        { nombre: "Abrazaderas 1\" plasticas para caño", descripcion: "", codigo: "3005", precio: 0 },
+        { nombre: "Adaptador Triple bipolar", descripcion: "", codigo: "3006", precio: 0 },
+        { nombre: "Adhesivo de contacto", descripcion: "", codigo: "3007", precio: 0 },
+        { nombre: "ALAMBRE DE FARDO  Ø4,2X KG", descripcion: "", codigo: "3008", precio: 0 },
+        { nombre: "ALAMBRE NEGRO 17 (1,42MM)", descripcion: "", codigo: "3009", precio: 0 },
+        { nombre: "ALARGADOR CON ZAPATILLA c/2Toma", descripcion: "", codigo: "3010", precio: 0 },
+        { nombre: "ALICATE CORTE OBLICUO 6\"", descripcion: "", codigo: "3011", precio: 0 },
+        { nombre: "ALICATE CORTE OBLICUO 8\"", descripcion: "", codigo: "3012", precio: 0 },
+        { nombre: "ANTEOJOS SEGURIDAD OSCUROS", descripcion: "", codigo: "3013", precio: 0 },
+        { nombre: "ANTEOJOS SEGURIDAD TRANSPARENTES", descripcion: "", codigo: "3014", precio: 0 },
+        { nombre: "ANTIOXIDO GRIS X 20L SINTEPLAST", descripcion: "", codigo: "3015", precio: 0 },
+        { nombre: "ANTIPARRAS P/SOLDADOR", descripcion: "", codigo: "3016", precio: 0 },
+        { nombre: "APAREJO 2Tn", descripcion: "", codigo: "3017", precio: 0 },
+        { nombre: "ARANDELA PLANA 3/8\"", descripcion: "", codigo: "3018", precio: 0 },
+        { nombre: "ARCO DE SIERRA", descripcion: "", codigo: "3019", precio: 0 },
+        { nombre: "BOLSA DE ARENA FINA", descripcion: "", codigo: "3020", precio: 0 },
+        
+        { nombre: "ARNÉS P/CASCO", descripcion: "", codigo: "3022", precio: 0 },
+        { nombre: "BALDE PLASTICOS ALBAÑIL", descripcion: "", codigo: "3023", precio: 0 },
+        { nombre: "BARBIJO 3M N95 CON RESPIRADOR", descripcion: "", codigo: "3024", precio: 0 },
+        { nombre: "BARBIJO COMUN X 50 U", descripcion: "", codigo: "3025", precio: 0 },
+        { nombre: "Barretas de 1,50m.", descripcion: "", codigo: "3026", precio: 0 },
+        { nombre: "Barretines de 1m.", descripcion: "", codigo: "3027", precio: 0 },
+        { nombre: "BIDON METALICO", descripcion: "", codigo: "3028", precio: 0 },
+        { nombre: "BIDON DE AGUA AZUL", descripcion: "", codigo: "3029", precio: 0 },
+        { nombre: "BLEM LUSTRA MUEBLES", descripcion: "", codigo: "3030", precio: 0 },
+        { nombre: "BIDON DETERGENTE X 5 L", descripcion: "", codigo: "3031", precio: 0 },
+        { nombre: "BIDON DESODORANTE X 5 L", descripcion: "", codigo: "3032", precio: 0 },
+        { nombre: "BIDON ALCOHOL EN GEL X 5L", descripcion: "", codigo: "3033", precio: 0 },
+        { nombre: "BIDON ALCOHOL X 5 L", descripcion: "", codigo: "3034", precio: 0 },
+        { nombre: "BIDON DE LAVANDINA X 5 L", descripcion: "", codigo: "3035", precio: 0 },
+        { nombre: "BOLSA P/GRANALLA 45X60", descripcion: "", codigo: "3036", precio: 0 },
+        { nombre: "BOLSA RESIDUOS 80X110", descripcion: "", codigo: "3037", precio: 0 },
+        { nombre: "BOLSA RESIDUOS CHICA NEGRA", descripcion: "", codigo: "3038", precio: 0 },
+        { nombre: "BOLSA RESIDUOS CONSORCIO VERDE", descripcion: "", codigo: "3039", precio: 0 },
+        { nombre: "BOLSA DE YESO X 30KG", descripcion: "", codigo: "3040", precio: 0 },
+        { nombre: "BOTA DE GOMA C/PUNTERA DE ACERO \"40\"", descripcion: "", codigo: "3041", precio: 0 },
+        { nombre: "BOTA DE GOMA C/PUNTERA DE ACERO \"41\"", descripcion: "", codigo: "3042", precio: 0 },
+        { nombre: "BOTA DE GOMA C/PUNTERA DE ACERO \"42\"", descripcion: "", codigo: "3043", precio: 0 },
+        { nombre: "BOTA DE GOMA C/PUNTERA DE ACERO \"43\"", descripcion: "", codigo: "3044", precio: 0 },
+        { nombre: "BRILLAPISO X 1L", descripcion: "", codigo: "3045", precio: 0 },
+        { nombre: "Bulones cabeza hexagonal 1/2\"", descripcion: "", codigo: "3046", precio: 0 },
+        { nombre: "Bulones cabeza hexagonal 3/4\"", descripcion: "", codigo: "3047", precio: 0 },
+        { nombre: "Bulones cabeza hexagonal 1\"", descripcion: "", codigo: "3048", precio: 0 },
+        { nombre: "BUSCAPOLO", descripcion: "", codigo: "3049", precio: 0 },
+        { nombre: "Cable unipolar 1,5mm x100m", descripcion: "", codigo: "3050", precio: 0 },
+        { nombre: "Cable unipolar 2,5mm x100m", descripcion: "", codigo: "3051", precio: 0 },
+        { nombre: "CABLE CALEFACTOR B5 X 10-2-OJ", descripcion: "", codigo: "3052", precio: 0 },
+        { nombre: "CABLE DE ACERO GALVANIZADO 3mm", descripcion: "", codigo: "3053", precio: 0 },
+        { nombre: "CABLE SINTENAC 3X25", descripcion: "", codigo: "3054", precio: 0 },
+        { nombre: "CABLE TERMOCONTRAIBLE PARED FINA 9,5 MM 3/8\"", descripcion: "", codigo: "3055", precio: 0 },
+        { nombre: "CABO DE VIDA \"Y\" DE 1,5m (c/amort: y mosqueton)", descripcion: "", codigo: "3056", precio: 0 },
+        { nombre: "CABO P/ MARTILLO", descripcion: "", codigo: "3057", precio: 0 },
+        { nombre: "CABO P/ESCOBILLON", descripcion: "", codigo: "3058", precio: 0 },
+        { nombre: "CABO P/MAZA 50 cm", descripcion: "", codigo: "3059", precio: 0 },
+        { nombre: "CABO P/MAZA 90 cm", descripcion: "", codigo: "3060", precio: 0 },
+        { nombre: "CABO PICO", descripcion: "", codigo: "3061", precio: 0 },
+        { nombre: "CABO ZAPA", descripcion: "", codigo: "3062", precio: 0 },
+        { nombre: "Disco sensitiva", descripcion: "", codigo: "3063", precio: 0 },
+        { nombre: "CAJA DE HERRAMIENTAS METALICA", descripcion: "", codigo: "3064", precio: 0 },
+        { nombre: "Caja de herramientas PLastica", descripcion: "", codigo: "3065", precio: 0 },
+        { nombre: "CAJA ESTANCA 30X40 cm", descripcion: "", codigo: "3066", precio: 0 },
+        { nombre: "Caja de luz cuadrada 10x10cm", descripcion: "", codigo: "3067", precio: 0 },
+        { nombre: "CALIBRE MANUAL", descripcion: "", codigo: "3068", precio: 0 },
+        { nombre: "Cal hidratada bolsa 25kg", descripcion: "", codigo: "3069", precio: 0 },
+        { nombre: "CAMPERA LLUVIA PVC", descripcion: "", codigo: "3070", precio: 0 },
+        { nombre: "CANDADO X 50mm", descripcion: "", codigo: "3071", precio: 0 },
+        { nombre: "Canilla de jardinera 1/2\"", descripcion: "", codigo: "3072", precio: 0 },
+        { nombre: "Canilla  esferica  1/2\" plastica", descripcion: "", codigo: "3073", precio: 0 },
+        { nombre: "Canilla  esferica  1/2\" metalica", descripcion: "", codigo: "3074", precio: 0 },
+        { nombre: "Canilla  esferica  3/4\" plastica", descripcion: "", codigo: "3075", precio: 0 },
+        { nombre: "Canilla  esferica  3/4\" metalica", descripcion: "", codigo: "3076", precio: 0 },
+        { nombre: "CANILLA SIMPLE DE LAVARROPA 1/2.jpg", descripcion: "", codigo: "3077", precio: 0 },
+        { nombre: "CANILLA DOBLE DE LAVARROPA 1/2.jpg", descripcion: "", codigo: "3078", precio: 0 },
+        { nombre: "CODO 3/4 mm 90° IPS AGUA FRIA HH", descripcion: "", codigo: "3079", precio: 0 },
+        { nombre: "CODO  1 90° IPS AGUA FRIA HH", descripcion: "", codigo: "3080", precio: 0 },
+        { nombre: "CODO 12 90° IPS AGUA FRIA HH", descripcion: "", codigo: "3081", precio: 0 },
+        { nombre: "CODO 12 90° M-H IPS ROSCA.jpg", descripcion: "", codigo: "3082", precio: 0 },
+        { nombre: "CODO 20mm 90°  TERMOFUSION AQUA", descripcion: "", codigo: "3083", precio: 0 },
+        { nombre: "CODO  25mm 90° TERMOFUSION AQUA", descripcion: "", codigo: "3084", precio: 0 },
+        { nombre: "CODO 32mm 90° TERMOFUSION AQUA", descripcion: "", codigo: "3085", precio: 0 },
+        { nombre: "CODO 50mm 90° TERMOFUSION AQUA", descripcion: "", codigo: "3086", precio: 0 },
+        { nombre: "CODO 20mm 45° TERMOFUSION AQUA", descripcion: "", codigo: "3087", precio: 0 },
+        { nombre: "CODO 25mm 45° TERMOFUSION AQUA", descripcion: "", codigo: "3088", precio: 0 },
+        { nombre: "CODO 50mm 45°  TERMOFUSION AQUA", descripcion: "", codigo: "3089", precio: 0 },
+        { nombre: "CODO 25mm 45°  TERMOFUSION AQUA MH", descripcion: "", codigo: "3090", precio: 0 },
+        { nombre: "CODO 20mm 45°  TERMOFUSION AQUA MH", descripcion: "", codigo: "3091", precio: 0 },
+        { nombre: "CODO 25mm 45°  TERMOFUSION AQUA MH", descripcion: "", codigo: "3092", precio: 0 },
+        { nombre: "CODO 40mm 45°  TERMOFUSION AQUA MH", descripcion: "", codigo: "3093", precio: 0 },
+        { nombre: "CODO 50mm 45° TERMOFUSION AQUA MH", descripcion: "", codigo: "3094", precio: 0 },
+        { nombre: "TE 3/4 IPS ROSCA", descripcion: "", codigo: "3095", precio: 0 },
+        { nombre: "TE 1/2 IPS ROSCA", descripcion: "", codigo: "3096", precio: 0 },
+        { nombre: "TE 1 IPS ROSCA", descripcion: "", codigo: "3097", precio: 0 },
+        { nombre: "TE 2 IPS ROSCA", descripcion: "", codigo: "3098", precio: 0 },
+        { nombre: "TE 20mm  TERMOFUSION AQUA", descripcion: "", codigo: "3099", precio: 0 },
+        { nombre: "TE  25mm TERMOFUSION AQUA", descripcion: "", codigo: "3100", precio: 0 },
+        { nombre: "TE 32mm TERMOFUSION AQUA", descripcion: "", codigo: "3101", precio: 0 },
+        { nombre: "TE 50mm TERMOFUSION AQUA", descripcion: "", codigo: "3102", precio: 0 },
+        { nombre: "TE 90° 50mm IPS DESAGUE HH", descripcion: "", codigo: "3103", precio: 0 },
+        { nombre: "TE 90°  110mm IPS DESAGUE MH", descripcion: "", codigo: "3104", precio: 0 },
+        { nombre: "TE 90°  63mm  IPS DESAGUE HH", descripcion: "", codigo: "3105", precio: 0 },
+        { nombre: "TE 90° 63mm IPS DESAGUE MH", descripcion: "", codigo: "3106", precio: 0 },
+        { nombre: "TE 90° 110mm  IPS DESAGUE HH", descripcion: "", codigo: "3107", precio: 0 },
+        { nombre: "TE 110X 40mm IPS DESAGUE", descripcion: "", codigo: "3108", precio: 0 },
+        { nombre: "CUPA RED 1/2 A 3/4 ROSCA", descripcion: "", codigo: "3109", precio: 0 },
+        { nombre: "MANGUITO 110 A 63mm IPS DESAGUE", descripcion: "", codigo: "3110", precio: 0 },
+        { nombre: "MANGUITO 110 A 50mm IPS DESAGUE", descripcion: "", codigo: "3111", precio: 0 },
+        { nombre: "RAMAL 45°  110 X 40mm IPS DESAGUE MH", descripcion: "", codigo: "3112", precio: 0 },
+        { nombre: "RAMAL 45°  110 X 50mm  IPS DESAGUE MH", descripcion: "", codigo: "3113", precio: 0 },
+        { nombre: "RAMAL 45° 110 X 63mm IPS DESAGUE MH", descripcion: "", codigo: "3114", precio: 0 },
+        { nombre: "RAMAL 45° 110 X 110mm  IPS DESAGUE MH", descripcion: "", codigo: "3115", precio: 0 },
+        { nombre: "RAMAL 45°  110 X 40mm IPS DESAGUE HH", descripcion: "", codigo: "3116", precio: 0 },
+        { nombre: "RAMAL 45°  110 X 50mm  IPS DESAGUE HH", descripcion: "", codigo: "3117", precio: 0 },
+        { nombre: "RAMAL 45° 110 X 63mm IPS DESAGUE HH", descripcion: "", codigo: "3118", precio: 0 },
+        { nombre: "RAMAL 45° 110 X 110mm  IPS DESAGUE HH", descripcion: "", codigo: "3119", precio: 0 },
+        { nombre: "MANGUITO  40mm IPS DESAGUE H-H JE", descripcion: "", codigo: "3120", precio: 0 },
+        { nombre: "MANGUITO  50mm  IPS DESAGUE H-H JE", descripcion: "", codigo: "3121", precio: 0 },
+        { nombre: "MANGUITO 63mm IPS DESAGUE H-H JE", descripcion: "", codigo: "3122", precio: 0 },
+        { nombre: "MANGUITO 110mm  IPS DESAGUE H-H JE", descripcion: "", codigo: "3123", precio: 0 },
+        { nombre: "CUPLA  1/2\" IPS ROSCA MH", descripcion: "", codigo: "3124", precio: 0 },
+        { nombre: "CUPLA  3/4\" IPS ROSCA MH", descripcion: "", codigo: "3125", precio: 0 },
+        { nombre: "CUPLA  1\" IPS ROSCA MH", descripcion: "", codigo: "3126", precio: 0 },
+        { nombre: "CUPA RED 1/2 A 3/4 ROSCA", descripcion: "", codigo: "3127", precio: 0 },
+        { nombre: "CUPLA  1/2\" IPS ROSCA", descripcion: "", codigo: "3128", precio: 0 },
+        { nombre: "CUPLA  3/4\" IPS ROSCA", descripcion: "", codigo: "3129", precio: 0 },
+        { nombre: "CUPLA  1\" IPS ROSCA", descripcion: "", codigo: "3130", precio: 0 },
+        { nombre: "CUPLA 20mm TERMOFUSION AQUA", descripcion: "", codigo: "3131", precio: 0 },
+        { nombre: "CUPLA 25mm TERMOFUSION AQUA", descripcion: "", codigo: "3132", precio: 0 },
+        { nombre: "CUPLA 32mm TERMOFUSION AQUA", descripcion: "", codigo: "3133", precio: 0 },
+        { nombre: "Caño corrugado naranja 3/4", descripcion: "", codigo: "3134", precio: 0 },
+        { nombre: "Caño PVC agua fria 20mm x6m", descripcion: "", codigo: "3135", precio: 0 },
+        { nombre: "Caño PVC agua fria 25mm x6m", descripcion: "", codigo: "3136", precio: 0 },
+        { nombre: "Caño PVC agua fria 32mm x6m", descripcion: "", codigo: "3137", precio: 0 },
+        { nombre: "Caño PVC agua fria 20mm x4m termofusion", descripcion: "", codigo: "3138", precio: 0 },
+        { nombre: "Caño PVC agua fria 25mm x4m termofusion", descripcion: "", codigo: "3139", precio: 0 },
+        { nombre: "Caño PVC agua fria 32mm x4m termofusion", descripcion: "", codigo: "3140", precio: 0 },
+        { nombre: "Caño PVC desague 20mm x4m M-H JE", descripcion: "", codigo: "3141", precio: 0 },
+        { nombre: "Caño PVC desague 25mm x4m M-H JE", descripcion: "", codigo: "3142", precio: 0 },
+        { nombre: "Caño PVC desague 32mm x4m M-H JE", descripcion: "", codigo: "3143", precio: 0 },
+        { nombre: "Caño PVC desague 40mm x4m M-H JE", descripcion: "", codigo: "3144", precio: 0 },
+        { nombre: "Caño PVC desague 50mm x4m M-H JE", descripcion: "", codigo: "3145", precio: 0 },
+        { nombre: "Caño PVC desague 63mm x4m M-H JE", descripcion: "", codigo: "3146", precio: 0 },
+        { nombre: "Caño PVC desague 110mm x4m M-H JE", descripcion: "", codigo: "3147", precio: 0 },
+        { nombre: "Caño PVC desague 160mm x4m M-H JE", descripcion: "", codigo: "3148", precio: 0 },
+        { nombre: "Caño PVC desague 20mm x4m M-H", descripcion: "", codigo: "3149", precio: 0 },
+        { nombre: "Caño PVC desague 25mm x4m M-H", descripcion: "", codigo: "3150", precio: 0 },
+        { nombre: "Caño PVC desague 32mm x4m M-H", descripcion: "", codigo: "3151", precio: 0 },
+        { nombre: "Caño PVC desague 40mm x4m M-H", descripcion: "", codigo: "3152", precio: 0 },
+        { nombre: "Caño PVC desague 50mm x4m M-H", descripcion: "", codigo: "3153", precio: 0 },
+        { nombre: "Caño PVC desague 63mm x4m M-H", descripcion: "", codigo: "3154", precio: 0 },
+        { nombre: "Caño PVC desague 110mm x4m M-H", descripcion: "", codigo: "3155", precio: 0 },
+        { nombre: "Caño PVC desague 160mm x4m M-H", descripcion: "", codigo: "3156", precio: 0 },
+        { nombre: "Carbones 4 1/2\"", descripcion: "", codigo: "3157", precio: 0 },
+        { nombre: "Carbones 9\"", descripcion: "", codigo: "3158", precio: 0 },
+        { nombre: "Careta de soldador con visor rebatible", descripcion: "", codigo: "3159", precio: 0 },
+        { nombre: "CARPA VERDE", descripcion: "", codigo: "3160", precio: 0 },
+        { nombre: "CARRETILLA", descripcion: "", codigo: "3161", precio: 0 },
+        { nombre: "CARTEL DE SEÑALIZACIÓN PROHIBIDO FUMAR 40 X 45", descripcion: "", codigo: "3162", precio: 0 },
+        { nombre: "CARTEL DE SEÑALIZACIÓN RIESGO DE CHOQUE ELECTRICO 40 X 45", descripcion: "", codigo: "3163", precio: 0 },
+        { nombre: "CARTEL DE SEÑALIZACIÓN RIESGO DE EXPLOSION  40 X 45", descripcion: "", codigo: "3164", precio: 0 },
+        { nombre: "CARTEL DE SEÑALIZACIÓN RIESGO DE INSENDIO 40 X45", descripcion: "", codigo: "3165", precio: 0 },
+        { nombre: "CARTEL PROHIBIDO EL INGRESO A TODA PERSONA AJENA A LA EMPRESA", descripcion: "", codigo: "3166", precio: 0 },
+        { nombre: "CASCO DE SEGURIDAD C/ARNES BLANCO", descripcion: "", codigo: "3167", precio: 0 },
+        { nombre: "CASCO DE SEGURIDAD S/ARNES AZUL", descripcion: "", codigo: "3168", precio: 0 },
+        { nombre: "CEMENTO", descripcion: "", codigo: "3169", precio: 0 },
+        { nombre: "CEPILLO CIRCULAR 100 C/TUERCA RETORCIDO", descripcion: "", codigo: "3170", precio: 0 },
+        { nombre: "CEPILLO CIRCULAR 175 X 105 BUJE 22/16", descripcion: "", codigo: "3171", precio: 0 },
+        { nombre: "CEPILLO CIRCULAR TRENZADO 7\"", descripcion: "", codigo: "3172", precio: 0 },
+        { nombre: "CEPILLO DE ACERO 4 HILARAS CON MANGO", descripcion: "", codigo: "3173", precio: 0 },
+        { nombre: "CEPILLO DE BARRENDERO", descripcion: "", codigo: "3174", precio: 0 },
+        { nombre: "CEPILLO DE MANO", descripcion: "", codigo: "3175", precio: 0 },
+        { nombre: "CHALECO REFLECTIVO", descripcion: "", codigo: "3176", precio: 0 },
+        { nombre: "CHISPERO P/GASES", descripcion: "", codigo: "3177", precio: 0 },
+        { nombre: "CINTA AISLADORA 12mm X 10 m", descripcion: "", codigo: "3178", precio: 0 },
+        { nombre: "CINTA AISLADORA 12mm X 20 m", descripcion: "", codigo: "3179", precio: 0 },
+        { nombre: "CINTA AISLADORA 19mm X 10 m", descripcion: "", codigo: "3180", precio: 0 },
+        { nombre: "CINTA AISLADORA 19mm X 20 m", descripcion: "", codigo: "3181", precio: 0 },
+        { nombre: "CINTA DE EMBALAR 48mm X 50 m", descripcion: "", codigo: "3182", precio: 0 },
+        { nombre: "CINTA DE ENMASCARAR 36mm X 50 m", descripcion: "", codigo: "3183", precio: 0 },
+        { nombre: "CINTA DE ENMASCARAR 48mm X 50 m", descripcion: "", codigo: "3184", precio: 0 },
+        { nombre: "CINTA DE PELIGRO", descripcion: "", codigo: "3185", precio: 0 },
+        { nombre: "CINTA MÉTRICA X 3 m", descripcion: "", codigo: "3186", precio: 0 },
+        { nombre: "CINTA MÉTRICA X 5 m", descripcion: "", codigo: "3187", precio: 0 },
+        { nombre: "CINTA MÉTRICA X 8 m", descripcion: "", codigo: "3188", precio: 0 },
+        { nombre: "CLAVO PUNTA PARIS 1\" X KG", descripcion: "", codigo: "3189", precio: 0 },
+        { nombre: "CLAVO PUNTA PARIS 11/2\" X KG", descripcion: "", codigo: "3190", precio: 0 },
+        { nombre: "CLAVO PUNTA PARIS 2\" X KG", descripcion: "", codigo: "3191", precio: 0 },
+        { nombre: "CLAVO PUNTA PARIS 21/2\" X KG", descripcion: "", codigo: "3192", precio: 0 },
+        { nombre: "COMPAS de punta 12\"", descripcion: "", codigo: "3193", precio: 0 },
+        { nombre: "CONO", descripcion: "", codigo: "3194", precio: 0 },
+        { nombre: "CORTA FIERRO", descripcion: "", codigo: "3195", precio: 0 },
+        { nombre: "CORTACAÑO 4\"", descripcion: "", codigo: "3196", precio: 0 },
+        { nombre: "CRIMPADORA", descripcion: "", codigo: "3197", precio: 0 },
+        { nombre: "CUCHARA DE ALBAÑIL forjada n° 8", descripcion: "", codigo: "3198", precio: 0 },
+        { nombre: "Cutter + repuestos", descripcion: "", codigo: "3199", precio: 0 },
+        { nombre: "DELANTAL P/SOLDADOR cuero", descripcion: "", codigo: "3200", precio: 0 },
+        { nombre: "DESODORANTE DE AMBIENTE EN AEROSOL", descripcion: "", codigo: "3201", precio: 0 },
+        { nombre: "Desengrasante en spray", descripcion: "", codigo: "3202", precio: 0 },
+        { nombre: "Desobstruidor manual", descripcion: "", codigo: "3203", precio: 0 },
+        { nombre: "DESODORANTE DE PISO  X 5 L", descripcion: "", codigo: "3204", precio: 0 },
+        { nombre: "DESTORNILLADOR PLANO X 6 U", descripcion: "", codigo: "3205", precio: 0 },
+        { nombre: "DESTORNILLADOR PHILLIPS X 6 U", descripcion: "", codigo: "3206", precio: 0 },
+        { nombre: "DESTORNILLADOR PLANO PERILLERO X 6 U", descripcion: "", codigo: "3207", precio: 0 },
+        { nombre: "DISCO  114 X 1,6", descripcion: "", codigo: "3208", precio: 0 },
+        { nombre: "DISCO  114 X 3,2", descripcion: "", codigo: "3209", precio: 0 },
+        { nombre: "DISCO 114 X 4,8", descripcion: "", codigo: "3210", precio: 0 },
+        { nombre: "DISCO  114 X 7", descripcion: "", codigo: "3211", precio: 0 },
+        { nombre: "DISCO  178 X 1,6", descripcion: "", codigo: "3212", precio: 0 },
+        { nombre: "DISCO  178 X 3,2", descripcion: "", codigo: "3213", precio: 0 },
+        { nombre: "DISCO  178 X 4,8", descripcion: "", codigo: "3214", precio: 0 },
+        { nombre: "DISCO  178 X 7", descripcion: "", codigo: "3215", precio: 0 },
+        { nombre: "DISCO  230 X 1,9", descripcion: "", codigo: "3216", precio: 0 },
+        { nombre: "DISCO  230 X 3,2", descripcion: "", codigo: "3217", precio: 0 },
+        { nombre: "DISCO  230 X 6", descripcion: "", codigo: "3218", precio: 0 },
+        { nombre: "DISCO FLAP 115mm (4\")", descripcion: "", codigo: "3219", precio: 0 },
+        { nombre: "DISCO FLAP 180mm (7\")", descripcion: "", codigo: "3220", precio: 0 },
+        { nombre: "DISCO C/DEPRIMIDO CORTE 115 X 7 X22,2", descripcion: "", codigo: "3221", precio: 0 },
+        { nombre: "DISCO C/DEPRIMIDO CORTE 178 X 6", descripcion: "", codigo: "3222", precio: 0 },
+        { nombre: "Discos de FIBRA FS 964 CERAMICO 180 *36", descripcion: "", codigo: "3223", precio: 0 },
+        { nombre: "Enduido plastico 1L", descripcion: "", codigo: "3224", precio: 0 },
+        { nombre: "Esmalte sintetico", descripcion: "", codigo: "3225", precio: 0 },
+        { nombre: "Espatula x 5 cm", descripcion: "", codigo: "3226", precio: 0 },
+        { nombre: "ELECTRODO 6010 X 3,25 mm", descripcion: "", codigo: "3227", precio: 0 },
+        { nombre: "ELECTRODO 6013 X 3,25", descripcion: "", codigo: "3228", precio: 0 },
+        { nombre: "Equipo de sujeción de carga con criquet", descripcion: "", codigo: "3229", precio: 0 },
+        { nombre: "ESCALERA DE ALUMINIO ARTICULABLE", descripcion: "", codigo: "3230", precio: 0 },
+        { nombre: "ESCOBILLON", descripcion: "", codigo: "3231", precio: 0 },
+        { nombre: "ESCUADRA 90° CON BASE 500mm", descripcion: "", codigo: "3232", precio: 0 },
+        { nombre: "ESCUADRA 90° SIN  BASE 250mm", descripcion: "", codigo: "3233", precio: 0 },
+        { nombre: "escuadra de aluminio 12\"45°", descripcion: "", codigo: "3234", precio: 0 },
+        { nombre: "ESLINGA DE ACERO 1/2\" X 2 m", descripcion: "", codigo: "3235", precio: 0 },
+        { nombre: "Espuma expansiva", descripcion: "", codigo: "3236", precio: 0 },
+        { nombre: "ESTOPA", descripcion: "", codigo: "3237", precio: 0 },
+        { nombre: "EXTINTOR", descripcion: "", codigo: "3238", precio: 0 },
+        { nombre: "FAJA LUMBAR", descripcion: "", codigo: "3239", precio: 0 },
+        { nombre: "FERRITE PARA TIZADOR ROJO", descripcion: "", codigo: "3240", precio: 0 },
+        { nombre: "FICHA SCAME HEMBRA 16a220V", descripcion: "", codigo: "3241", precio: 0 },
+        { nombre: "FICHA SCAME HEMBRA 32a380V", descripcion: "", codigo: "3242", precio: 0 },
+        { nombre: "FICHA SCAME MACHO 16a220V", descripcion: "", codigo: "3243", precio: 0 },
+        { nombre: "FICHA SCAME MACHO 32a380V", descripcion: "", codigo: "3244", precio: 0 },
+        { nombre: "FICHA SCAME P/EMP. 32a380V", descripcion: "", codigo: "3245", precio: 0 },
+        { nombre: "FISCHER TACO METÁLICO 1/2\"", descripcion: "", codigo: "3246", precio: 0 },
+        { nombre: "FISCHER TACO METÁLICO 3/8\"", descripcion: "", codigo: "3247", precio: 0 },
+        { nombre: "Flotador tanque estandar", descripcion: "", codigo: "3248", precio: 0 },
+        { nombre: "Fuelle para  inodoro", descripcion: "", codigo: "3249", precio: 0 },
+        { nombre: "Flexible extensible para inodoro", descripcion: "", codigo: "3250", precio: 0 },
+        { nombre: "Flexible para cocina", descripcion: "", codigo: "3251", precio: 0 },
+        { nombre: "Flexible para agua plastico", descripcion: "", codigo: "3252", precio: 0 },
+        { nombre: "Flexible para agua metalico", descripcion: "", codigo: "3253", precio: 0 },
+        { nombre: "Foco LED 10W E27", descripcion: "", codigo: "3254", precio: 0 },
+        { nombre: "Foco LED 15W E27", descripcion: "", codigo: "3255", precio: 0 },
+        { nombre: "Foco LED 20W E27", descripcion: "", codigo: "3256", precio: 0 },
+        { nombre: "FRATACHO MADERA 30cm", descripcion: "", codigo: "3257", precio: 0 },
+        { nombre: "FRATACHO PLÁSTICO C/FIELTRO 30cm", descripcion: "", codigo: "3258", precio: 0 },
+        { nombre: "GAMUZA", descripcion: "", codigo: "3259", precio: 0 },
+        { nombre: "Ganchos y perchas para pared", descripcion: "", codigo: "3260", precio: 0 },
+        { nombre: "Grampas para cercas", descripcion: "", codigo: "3261", precio: 0 },
+        { nombre: "GRILLETES 1\"", descripcion: "", codigo: "3262", precio: 0 },
+        { nombre: "Grinfa 10", descripcion: "", codigo: "3263", precio: 0 },
+        { nombre: "GUANTES LÁTEX X 100u", descripcion: "", codigo: "3264", precio: 0 },
+        { nombre: "GUANTES NITRILO C/PUÑO", descripcion: "", codigo: "3265", precio: 0 },
+        { nombre: "GUANTES PARA PINTOR", descripcion: "", codigo: "3266", precio: 0 },
+        { nombre: "GUANTES SOLDADOR", descripcion: "", codigo: "3267", precio: 0 },
+        { nombre: "GUANTES CUERO PUÑO DESCARNE", descripcion: "", codigo: "3268", precio: 0 },
+        { nombre: "GUANTES TEJIDOS MOTEADOS", descripcion: "", codigo: "3269", precio: 0 },
+        { nombre: "GUANTES VAQUETA (amarillos)", descripcion: "", codigo: "3270", precio: 0 },
+        { nombre: "HOJA DE SIERRA BIMETAL", descripcion: "", codigo: "3271", precio: 0 },
+        { nombre: "HOJA DE SIERRA 32 DIENTES", descripcion: "", codigo: "3272", precio: 0 },
+        { nombre: "Hormigonera INT. 306", descripcion: "", codigo: "3273", precio: 0 },
+        { nombre: "IMPERMEABILIZANTE BASICO", descripcion: "", codigo: "3274", precio: 0 },
+        { nombre: "INTERRUPTOR DIFERENCIAL 4-40A SICA", descripcion: "", codigo: "3275", precio: 0 },
+        { nombre: "JUEGO DE LLAVE TORX VARIAS MEDIDAS", descripcion: "", codigo: "3276", precio: 0 },
+        { nombre: "JUEGO DE LLAVE TUBOS", descripcion: "", codigo: "3277", precio: 0 },
+        { nombre: "JUEGO DE LLAVES ALLEN (9pzs)", descripcion: "", codigo: "3278", precio: 0 },
+        { nombre: "LAPIZ CARPINTERO 24cm", descripcion: "", codigo: "3279", precio: 0 },
+        { nombre: "BOLSA P/GRANALLA 45X60", descripcion: "", codigo: "3280", precio: 0 },
+        { nombre: "LADRILLO HUECO 12x18x33", descripcion: "", codigo: "3281", precio: 0 },
+        { nombre: "LIJA AL AGUA n° 60", descripcion: "", codigo: "3282", precio: 0 },
+        { nombre: "LIMA 10 redonda", descripcion: "", codigo: "3283", precio: 0 },
+        { nombre: "LIMA MEDIA CAÑA 8\" MEDIANA", descripcion: "", codigo: "3284", precio: 0 },
+        { nombre: "LIMA PLANA 10\"", descripcion: "", codigo: "3285", precio: 0 },
+        { nombre: "LISOFORM", descripcion: "", codigo: "3286", precio: 0 },
+        { nombre: "LLANA DENTADA ACERO", descripcion: "", codigo: "3287", precio: 0 },
+        { nombre: "LLAVE COMBINADA  12 mm", descripcion: "", codigo: "3288", precio: 0 },
+        { nombre: "LLAVE COMBINADA 1\" (25mm)", descripcion: "", codigo: "3289", precio: 0 },
+        { nombre: "LLAVE COMBINADA 10 mm", descripcion: "", codigo: "3290", precio: 0 },
+        { nombre: "LLAVE COMBINADA 11 mm", descripcion: "", codigo: "3291", precio: 0 },
+        { nombre: "LLAVE COMBINADA 13/16\"", descripcion: "", codigo: "3292", precio: 0 },
+        { nombre: "LLAVE COMBINADA 13mm", descripcion: "", codigo: "3293", precio: 0 },
+        { nombre: "LLAVE COMBINADA 14mm", descripcion: "", codigo: "3294", precio: 0 },
+        { nombre: "LLAVE COMBINADA 15/16\"", descripcion: "", codigo: "3295", precio: 0 },
+        { nombre: "LLAVE COMBINADA 15mm", descripcion: "", codigo: "3296", precio: 0 },
+        { nombre: "LLAVE COMBINADA 18 mm", descripcion: "", codigo: "3297", precio: 0 },
+        { nombre: "LLAVE COMBINADA 19 mm", descripcion: "", codigo: "3298", precio: 0 },
+        { nombre: "LLAVE COMBINADA 20 mm", descripcion: "", codigo: "3299", precio: 0 },
+        { nombre: "LLAVE COMBINADA 21 mm", descripcion: "", codigo: "3300", precio: 0 },
+        { nombre: "LLAVE COMBINADA 22 mm", descripcion: "", codigo: "3301", precio: 0 },
+        { nombre: "LLAVE COMBINADA 23 mm", descripcion: "", codigo: "3302", precio: 0 },
+        { nombre: "LLAVE COMBINADA 24 mm", descripcion: "", codigo: "3303", precio: 0 },
+        { nombre: "LLAVE COMBINADA 25 mm", descripcion: "", codigo: "3304", precio: 0 },
+        { nombre: "LLAVE COMBINADA 27 mm", descripcion: "", codigo: "3305", precio: 0 },
+        { nombre: "LLAVE COMBINADA 28 mm", descripcion: "", codigo: "3306", precio: 0 },
+        { nombre: "LLAVE COMBINADA 29 mm", descripcion: "", codigo: "3307", precio: 0 },
+        { nombre: "LLAVE COMBINADA 30 mm", descripcion: "", codigo: "3308", precio: 0 },
+        { nombre: "LLAVE COMBINADA 32 mm", descripcion: "", codigo: "3309", precio: 0 },
+        { nombre: "LLAVE COMBINADA 36 mm", descripcion: "", codigo: "3310", precio: 0 },
+        { nombre: "LLAVE COMBINADA 41 mm", descripcion: "", codigo: "3311", precio: 0 },
+        { nombre: "LLAVE COMBINADA 9 mm", descripcion: "", codigo: "3312", precio: 0 },
+        { nombre: "LLAVE CRIQUET C/EXPULSOR  ENCASTRE 1/2\"", descripcion: "", codigo: "3313", precio: 0 },
+        { nombre: "LLAVE DE FUERZA PARA TUBOS", descripcion: "", codigo: "3314", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 27", descripcion: "", codigo: "3315", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 30", descripcion: "", codigo: "3316", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 32", descripcion: "", codigo: "3317", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 34", descripcion: "", codigo: "3318", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 42", descripcion: "", codigo: "3319", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 45", descripcion: "", codigo: "3320", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 47", descripcion: "", codigo: "3321", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 50", descripcion: "", codigo: "3322", precio: 0 },
+        { nombre: "LLAVE DE GOLPE 51", descripcion: "", codigo: "3323", precio: 0 },
+        { nombre: "LLAVE FRANCESA 10\"", descripcion: "", codigo: "3324", precio: 0 },
+        { nombre: "LLAVE P/CAÑO 2\" 1/2(stillson) BREMEN AZUL", descripcion: "", codigo: "3325", precio: 0 },
+        { nombre: "LUZ  DE EMERGENCIA", descripcion: "", codigo: "3326", precio: 0 },
+        { nombre: "Malla fibra vidrio para juntas", descripcion: "", codigo: "3327", precio: 0 },
+        { nombre: "Mamelucos descartables blancos", descripcion: "", codigo: "3328", precio: 0 },
+        { nombre: "MANDRIL PARA TALADRO", descripcion: "", codigo: "3329", precio: 0 },
+        { nombre: "MANGA DESCARNE P/SOLDADOR", descripcion: "", codigo: "3330", precio: 0 },
+        { nombre: "Manguera trenzada riego 1/2\" x15m", descripcion: "", codigo: "3331", precio: 0 },
+        { nombre: "MANGUERA  PARA GAS DE 6mm X 50MT", descripcion: "", codigo: "3332", precio: 0 },
+        { nombre: "MANGUERA  PARA GAS DE 8mm X 50MT", descripcion: "", codigo: "3333", precio: 0 },
+        { nombre: "MANGUERA DE  AIRE 3/4 X 15 M", descripcion: "", codigo: "3334", precio: 0 },
+        { nombre: "MANGUERA DE PRESION 3/8\" ROJA X 15 MTS", descripcion: "", codigo: "3335", precio: 0 },
+        { nombre: "MANGUERA PVC CRISTAL X 20 MT", descripcion: "", codigo: "3336", precio: 0 },
+        { nombre: "MANGUERA ROJA 8 MM X 10 M", descripcion: "", codigo: "3337", precio: 0 },
+        { nombre: "MANOMETRO DE BAJA 0-25 BAR", descripcion: "", codigo: "3338", precio: 0 },
+        { nombre: "AgujereadoraSALKOR", descripcion: "", codigo: "3339", precio: 0 },
+        { nombre: "SOLDADORA 380 TAURO INVERTER 350  OCV", descripcion: "", codigo: "3340", precio: 0 },
+        { nombre: "MARCADOR PINTURA AMARILLO", descripcion: "", codigo: "3341", precio: 0 },
+        { nombre: "MARCADOR PINTURA BLANCO", descripcion: "", codigo: "3342", precio: 0 },
+        { nombre: "MARCADOR PINTURA ROJO", descripcion: "", codigo: "3343", precio: 0 },
+        { nombre: "MARCADOR PINTURA VERDE", descripcion: "", codigo: "3344", precio: 0 },
+        { nombre: "Martillo de uña", descripcion: "", codigo: "3345", precio: 0 },
+        { nombre: "MARTILLO BOLITA", descripcion: "", codigo: "3346", precio: 0 },
+        { nombre: "MARTILLO CABEZA PLANA 1KG", descripcion: "", codigo: "3347", precio: 0 },
+        { nombre: "MARTILLO CARPINTERO N°27", descripcion: "", codigo: "3348", precio: 0 },
+        { nombre: "MARTILLO DE GOMA", descripcion: "", codigo: "3349", precio: 0 },
+        { nombre: "MASILLA ACRILICA DE PARED", descripcion: "", codigo: "3350", precio: 0 },
+        { nombre: "MASILLA PARA MADERA", descripcion: "", codigo: "3351", precio: 0 },
+        { nombre: "MASILLA ZEOCAR 1KG", descripcion: "", codigo: "3352", precio: 0 },
+        { nombre: "MATAFUEGO POLVO ABC X 10KG", descripcion: "", codigo: "3353", precio: 0 },
+        { nombre: "MATERIAL DESPLEGADO", descripcion: "", codigo: "3354", precio: 0 },
+        { nombre: "Maza de goma con cabo de acero 16oz", descripcion: "", codigo: "3355", precio: 0 },
+        { nombre: "MAZA X 2 KG", descripcion: "", codigo: "3356", precio: 0 },
+        { nombre: "MAZA X 3 KG", descripcion: "", codigo: "3357", precio: 0 },
+        { nombre: "MAZA X 5 KG", descripcion: "", codigo: "3358", precio: 0 },
+        { nombre: "MECHA ACERO RÁPIDO 10mm", descripcion: "", codigo: "3359", precio: 0 },
+        { nombre: "MECHA ACERO RÁPIDO 12mm", descripcion: "", codigo: "3360", precio: 0 },
+        { nombre: "MECHA ACERO RÁPIDO 5 mm", descripcion: "", codigo: "3361", precio: 0 },
+        { nombre: "MECHA ACERO RÁPIDO 8 mm", descripcion: "", codigo: "3362", precio: 0 },
+        { nombre: "MECHA ACERO RÁPIDO 16 mm", descripcion: "", codigo: "3363", precio: 0 },
+        { nombre: "MECHA DE COPA 70MM", descripcion: "", codigo: "3364", precio: 0 },
+        { nombre: "MECHA DE COPA WIDIA X 55mm", descripcion: "", codigo: "3365", precio: 0 },
+        { nombre: "MECHA DE WIDIA 10 mm", descripcion: "", codigo: "3366", precio: 0 },
+        { nombre: "MECHA DE WIDIA 6 mm", descripcion: "", codigo: "3367", precio: 0 },
+        { nombre: "MECHA DE WIDIA 8 mm", descripcion: "", codigo: "3368", precio: 0 },
+        { nombre: "MECHA P/MADERA 10 mm X 13\"", descripcion: "", codigo: "3369", precio: 0 },
+        { nombre: "MECHA VILLABARQUIN", descripcion: "", codigo: "3370", precio: 0 },
+        { nombre: "NIVEL DE MANO 30cm - 3 GOTAS", descripcion: "", codigo: "3371", precio: 0 },
+        { nombre: "NIVEL MAGNÉTICO 300", descripcion: "", codigo: "3372", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 6cm IPS AGUA FRIA", descripcion: "", codigo: "3373", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 8cm IPS AGUA FRIA", descripcion: "", codigo: "3374", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 10cm IPS AGUA FRIA", descripcion: "", codigo: "3375", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 15cm IPS AGUA FRIA", descripcion: "", codigo: "3376", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 20cm IPS AGUA FRIA", descripcion: "", codigo: "3377", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 6cm IPS AGUA FRIA", descripcion: "", codigo: "3378", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 8cm IPS AGUA FRIA", descripcion: "", codigo: "3379", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 10cm  IPS AGUA FRIA", descripcion: "", codigo: "3380", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 15cm  IPS AGUA FRIA", descripcion: "", codigo: "3381", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 20cm  IPS AGUA FRIA", descripcion: "", codigo: "3382", precio: 0 },
+        { nombre: "NIPLE  1\" X 6cm IPS AGUA FRIA", descripcion: "", codigo: "3383", precio: 0 },
+        { nombre: "NIPLE  1\" X 8cm IPS AGUA FRIA", descripcion: "", codigo: "3384", precio: 0 },
+        { nombre: "NIPLE  1\" X 10cm IPS AGUA FRIA", descripcion: "", codigo: "3385", precio: 0 },
+        { nombre: "NIPLE  1\" X 15cm IPS AGUA FRIA", descripcion: "", codigo: "3386", precio: 0 },
+        { nombre: "NIPLE  1\" X 20cm IPS AGUA FRIA", descripcion: "", codigo: "3387", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 6cm EPOXI", descripcion: "", codigo: "3388", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 8cm EPOXI", descripcion: "", codigo: "3389", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 10cm EPOXI", descripcion: "", codigo: "3390", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 15cm EPOXI", descripcion: "", codigo: "3391", precio: 0 },
+        { nombre: "NIPLE  1/2\" X 20cm  EPOXI", descripcion: "", codigo: "3392", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 6cm EPOXI", descripcion: "", codigo: "3393", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 8cm  EPOXI", descripcion: "", codigo: "3394", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 10cm  EPOXI", descripcion: "", codigo: "3395", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 15cm EPOXI", descripcion: "", codigo: "3396", precio: 0 },
+        { nombre: "NIPLE  3/4\" X 20cm EPOXI", descripcion: "", codigo: "3397", precio: 0 },
+        { nombre: "NIPLE  1\" X 6cm EPOXI", descripcion: "", codigo: "3398", precio: 0 },
+        { nombre: "NIPLE  1\" X 8cm EPOXI", descripcion: "", codigo: "3399", precio: 0 },
+        { nombre: "NIPLE  1\" X 10cm EPOXI", descripcion: "", codigo: "3400", precio: 0 },
+        { nombre: "NIPLE  1\" X 15cm EPOXI", descripcion: "", codigo: "3401", precio: 0 },
+        { nombre: "NIPLE  1\" X 20cm IPS EPOXI", descripcion: "", codigo: "3402", precio: 0 },
+        { nombre: "PALA ANCHA", descripcion: "", codigo: "3403", precio: 0 },
+        { nombre: "PALA DE PUNTA", descripcion: "", codigo: "3404", precio: 0 },
+        { nombre: "PASADOR", descripcion: "", codigo: "3405", precio: 0 },
+        { nombre: "Penetril10", descripcion: "", codigo: "3406", precio: 0 },
+        { nombre: "PEGAMENTO PARA CERAMICO X 30 KG", descripcion: "", codigo: "3407", precio: 0 },
+        { nombre: "PEGAMENTO PARA PVC 250 ML", descripcion: "", codigo: "3408", precio: 0 },
+        { nombre: "PEGAMENTO UNIVERSAL MULTIUSO", descripcion: "", codigo: "3409", precio: 0 },
+        { nombre: "PICO", descripcion: "", codigo: "3410", precio: 0 },
+        { nombre: "PICO DE LORO 10\"", descripcion: "", codigo: "3411", precio: 0 },
+        { nombre: "PIEDRA MONTADA GRANDE", descripcion: "", codigo: "3412", precio: 0 },
+        { nombre: "PIEDRA MONTADA MEDIANA", descripcion: "", codigo: "3413", precio: 0 },
+        { nombre: "PILA AA", descripcion: "", codigo: "3414", precio: 0 },
+        { nombre: "PILA AAA", descripcion: "", codigo: "3415", precio: 0 },
+        { nombre: "PINCEL2", descripcion: "", codigo: "3416", precio: 0 },
+        { nombre: "PINCEL 21/2\"", descripcion: "", codigo: "3417", precio: 0 },
+        { nombre: "PINCEL 4\"", descripcion: "", codigo: "3418", precio: 0 },
+        { nombre: "PINCEL n°10", descripcion: "", codigo: "3419", precio: 0 },
+        { nombre: "PINCEL n°15", descripcion: "", codigo: "3420", precio: 0 },
+        { nombre: "Pintura BLANCO x 1L Brilloplast", descripcion: "", codigo: "3421", precio: 0 },
+        { nombre: "Pintura NEGRO x 1/2L Brilloplast", descripcion: "", codigo: "3422", precio: 0 },
+        { nombre: "PINZA COCODRILO", descripcion: "", codigo: "3423", precio: 0 },
+        { nombre: "PINZA DE PUNTA", descripcion: "", codigo: "3424", precio: 0 },
+        { nombre: "PINZA PORTA ELECTRODOS 400 A°", descripcion: "", codigo: "3425", precio: 0 },
+        { nombre: "PINZA PORTA ELECTRODOS 600", descripcion: "", codigo: "3426", precio: 0 },
+        { nombre: "PINZA PORTA MASA 400", descripcion: "", codigo: "3427", precio: 0 },
+        { nombre: "PINZA PORTA MASA 600", descripcion: "", codigo: "3428", precio: 0 },
+        { nombre: "PINZA UNIVERSAL", descripcion: "", codigo: "3429", precio: 0 },
+        { nombre: "Pistola de calor SKIL", descripcion: "", codigo: "3430", precio: 0 },
+        { nombre: "PISTOLA DEVILBISS", descripcion: "", codigo: "3431", precio: 0 },
+        { nombre: "PISTOLA PARA PINTAR ALTA PRESION (LUSQTOFF)", descripcion: "", codigo: "3432", precio: 0 },
+        { nombre: "PISTOLA PARA PINTAR ALTA PRESION RECIPIENTE X GRAVEDAD", descripcion: "", codigo: "3433", precio: 0 },
+        { nombre: "Pistola para silicona", descripcion: "", codigo: "3434", precio: 0 },
+        { nombre: "PLOMADA DE ALBAÑIL 300gr", descripcion: "", codigo: "3435", precio: 0 },
+        { nombre: "POLAINAS CUERO P/SOLDADOR", descripcion: "", codigo: "3436", precio: 0 },
+        { nombre: "POLYGUARD", descripcion: "", codigo: "3437", precio: 0 },
+        { nombre: "PORTA LAMPARA PLASTICO", descripcion: "", codigo: "3438", precio: 0 },
+        { nombre: "PORTA LAMPARA CERAMICO", descripcion: "", codigo: "3439", precio: 0 },
+        { nombre: "PRECINTOS 140 X 2,5", descripcion: "", codigo: "3440", precio: 0 },
+        { nombre: "PRECINTOS 200 X 4,8", descripcion: "", codigo: "3441", precio: 0 },
+        { nombre: "PRECINTOS 250 X 4,8", descripcion: "", codigo: "3442", precio: 0 },
+        { nombre: "CABLE TALLER", descripcion: "", codigo: "3443", precio: 0 },
+        { nombre: "CABLE TRIFASICA", descripcion: "", codigo: "3444", precio: 0 },
+        { nombre: "PROTECTOR AUDITIVO DE COPA", descripcion: "", codigo: "3445", precio: 0 },
+        { nombre: "PROTECTOR AUDITIVO DE INSERCIÓN", descripcion: "", codigo: "3446", precio: 0 },
+        { nombre: "PULVERIZADOR X 1 LITRO", descripcion: "", codigo: "3447", precio: 0 },
+        { nombre: "PUNTA DE TRAZAR", descripcion: "", codigo: "3448", precio: 0 },
+        { nombre: "PUNTA DE MARCAR", descripcion: "", codigo: "3449", precio: 0 },
+        { nombre: "RASTRILLO", descripcion: "", codigo: "3450", precio: 0 },
+        { nombre: "REFLECTOR LED 50W", descripcion: "", codigo: "3451", precio: 0 },
+        { nombre: "Reflectores LED 20w", descripcion: "", codigo: "3452", precio: 0 },
+        { nombre: "REJILLA PARA PISO", descripcion: "", codigo: "3453", precio: 0 },
+        { nombre: "REJILLA PARA BAÑERA", descripcion: "", codigo: "3454", precio: 0 },
+        { nombre: "REMACHE", descripcion: "", codigo: "3455", precio: 0 },
+        { nombre: "REPUESTO FACIAL BURBUJA GRIS", descripcion: "", codigo: "3456", precio: 0 },
+        { nombre: "REPUESTO FACIAL BURBUJA INCOLORO", descripcion: "", codigo: "3457", precio: 0 },
+        { nombre: "REPUESTO FACIAL PLANO BLANCO", descripcion: "", codigo: "3458", precio: 0 },
+        { nombre: "RODILLERAS DE PROTECCION P/SOLDADOR", descripcion: "", codigo: "3459", precio: 0 },
+        { nombre: "RODILLO DE LANA SINTÉTICA 100mm", descripcion: "", codigo: "3460", precio: 0 },
+        { nombre: "RODILLO DE LANA SINTÉTICA 220mm", descripcion: "", codigo: "3461", precio: 0 },
+        { nombre: "RODILLO DE LANA SINTÉTICA 50mm", descripcion: "", codigo: "3462", precio: 0 },
+        { nombre: "Rodillo EPOXI", descripcion: "", codigo: "3463", precio: 0 },
+        { nombre: "Rollo tanza", descripcion: "", codigo: "3464", precio: 0 },
+        { nombre: "ROLLO TEFLON 3/4\" X 10m", descripcion: "", codigo: "3465", precio: 0 },
+        { nombre: "ROLLO TEFLON 3/4\" X 20m", descripcion: "", codigo: "3466", precio: 0 },
+        { nombre: "Rollos de mallas naranjas 1x60", descripcion: "", codigo: "3467", precio: 0 },
+        { nombre: "RUEDA P/ CORTACAÑO", descripcion: "", codigo: "3468", precio: 0 },
+        { nombre: "SECADOR DE GOMA", descripcion: "", codigo: "3469", precio: 0 },
+        { nombre: "SELLADOR", descripcion: "", codigo: "3470", precio: 0 },
+        { nombre: "SEMIMASCARA LIBUS 9200", descripcion: "", codigo: "3471", precio: 0 },
+        { nombre: "SEPARADOR O CALZADO", descripcion: "", codigo: "3472", precio: 0 },
+        { nombre: "SERRUCHO", descripcion: "", codigo: "3473", precio: 0 },
+        { nombre: "SIFON BOTELLA LAVATORIO", descripcion: "", codigo: "3474", precio: 0 },
+        { nombre: "SIFON BOTELLA PILETA", descripcion: "", codigo: "3475", precio: 0 },
+        { nombre: "SILICONAA ACETICA CARTUCHO", descripcion: "", codigo: "3476", precio: 0 },
+        { nombre: "SILICONAA NEUTRA CARTUCHO", descripcion: "", codigo: "3477", precio: 0 },
+        { nombre: "SILLA NEGRA PARA ESCRITORIO", descripcion: "", codigo: "3478", precio: 0 },
+        { nombre: "SOGA  1/2\" X 20 MTS", descripcion: "", codigo: "3479", precio: 0 },
+        { nombre: "SOGA  1/2\" X 50 MTS", descripcion: "", codigo: "3480", precio: 0 },
+        { nombre: "SOGA 3/4 X 10 MTS", descripcion: "", codigo: "3481", precio: 0 },
+        { nombre: "SOGA 3/4 X 25 MTS", descripcion: "", codigo: "3482", precio: 0 },
+        { nombre: "SOPAPA", descripcion: "", codigo: "3483", precio: 0 },
+        { nombre: "TAPON DE GOMA", descripcion: "", codigo: "3484", precio: 0 },
+        { nombre: "Tarugos metalicos/anclajes", descripcion: "", codigo: "3485", precio: 0 },
+        { nombre: "Tarugos plasticos 6 mm", descripcion: "", codigo: "3486", precio: 0 },
+        { nombre: "TELA ESMERIL G60", descripcion: "", codigo: "3487", precio: 0 },
+        { nombre: "TENAZA CHERARLDI", descripcion: "", codigo: "3488", precio: 0 },
+        { nombre: "TERMOMAGNETICO 25A", descripcion: "", codigo: "3489", precio: 0 },
+        { nombre: "TERRAJA", descripcion: "", codigo: "3490", precio: 0 },
+        { nombre: "TESTER DIGITAL", descripcion: "", codigo: "3491", precio: 0 },
+        { nombre: "THINNER X 18 L", descripcion: "", codigo: "3492", precio: 0 },
+        { nombre: "THINNER X 5 L", descripcion: "", codigo: "3493", precio: 0 },
+        { nombre: "TOMA CORRIENTE SIMPLE BIPASO", descripcion: "", codigo: "3494", precio: 0 },
+        { nombre: "TORNILLO AUTOPERFORANTE", descripcion: "", codigo: "3495", precio: 0 },
+        { nombre: "TORNILLO PARA CONCRETO", descripcion: "", codigo: "3496", precio: 0 },
+        { nombre: "TORNILLO PARA DRYWAL", descripcion: "", codigo: "3497", precio: 0 },
+        { nombre: "TORNILLO PARA MADERA", descripcion: "", codigo: "3498", precio: 0 },
+        { nombre: "TIJERA CORTA HIRRO 12\"", descripcion: "", codigo: "3499", precio: 0 },
+        { nombre: "TIJERA HOJALATERO", descripcion: "", codigo: "3500", precio: 0 },
+        { nombre: "TIJERA MULTIUSO", descripcion: "", codigo: "3501", precio: 0 },
+        { nombre: "TIZA BLANCA (CAJA X 144u)", descripcion: "", codigo: "3502", precio: 0 },
+        { nombre: "TIZADOR", descripcion: "", codigo: "3503", precio: 0 },
+        { nombre: "TRAPO COLOR X KG", descripcion: "", codigo: "3504", precio: 0 },
+        { nombre: "TRAPO DE PISO", descripcion: "", codigo: "3505", precio: 0 },
+        { nombre: "TRAPO REJILLA", descripcion: "", codigo: "3506", precio: 0 },
+        { nombre: "TROMPO PARA MEZCLA", descripcion: "", codigo: "3507", precio: 0 },
+        { nombre: "TUBO 1/2\"", descripcion: "", codigo: "3508", precio: 0 },
+        { nombre: "TUERCA 12", descripcion: "", codigo: "3509", precio: 0 },
+        { nombre: "VALVULA DE ENTRADA Y DESCARGA DEL INODORO", descripcion: "", codigo: "3510", precio: 0 },
+        { nombre: "VALVULA ESCLUSA 3/4\" plastica", descripcion: "", codigo: "3511", precio: 0 },
+        { nombre: "VALVULA ESF. 1/2\" plastica rosca", descripcion: "", codigo: "3512", precio: 0 },
+        { nombre: "VALVULA ESF. 3/4\" plastica rosca", descripcion: "", codigo: "3513", precio: 0 },
+        { nombre: "VALVULA ESCLUSA 1\" plastica", descripcion: "", codigo: "3514", precio: 0 },
+        { nombre: "VALVULA ESF. 1\" plastica rosca", descripcion: "", codigo: "3515", precio: 0 },
+        { nombre: "VALVULA ESCLUSA 3/4\"metalica", descripcion: "", codigo: "3516", precio: 0 },
+        { nombre: "VALVULA ESF. 1/2\" metalica", descripcion: "", codigo: "3517", precio: 0 },
+        { nombre: "VALVULA ESF. 3/4\" metalica", descripcion: "", codigo: "3518", precio: 0 },
+        { nombre: "VALVULA ESCLUSA 1\"metalica", descripcion: "", codigo: "3519", precio: 0 },
+        { nombre: "VALVULA ESF. 1\" metalica", descripcion: "", codigo: "3520", precio: 0 },
+        { nombre: "VARILLA ROSCADA 3/8\"", descripcion: "", codigo: "3521", precio: 0 },
+        { nombre: "VARILLA CORRUGADA 6MM", descripcion: "", codigo: "3522", precio: 0 },
+        { nombre: "VARILLA CORRUGADA 8MM", descripcion: "", codigo: "3523", precio: 0 },
+        { nombre: "VARILLA CORRUGADA 10MM", descripcion: "", codigo: "3524", precio: 0 },
+        { nombre: "Vidrio p/ mascara trasparentes", descripcion: "", codigo: "3525", precio: 0 },
+        { nombre: "VIDRIO RECTANGULAR TONALIZADO DIN 10", descripcion: "", codigo: "3526", precio: 0 },
+        { nombre: "VIDRIO RECTANGULAR TONALIZADO DIN 11", descripcion: "", codigo: "3527", precio: 0 },
+        { nombre: "VIDRIO RECTANGULAR TONALIZADO DIN 13", descripcion: "", codigo: "3528", precio: 0 },
+        { nombre: "PROTECTOR FACIAL PARA TALLER", descripcion: "", codigo: "3529", precio: 0 },
+        { nombre: "WD-40 X 311gr", descripcion: "", codigo: "3530", precio: 0 },
+        { nombre: "ZAPA", descripcion: "", codigo: "3531", precio: 0 },
+        { nombre: "Tarugos plasticos 8 mm", descripcion: "", codigo: "3532", precio: 0 },
+        { nombre: "Tarugos plasticos 10mm", descripcion: "", codigo: "3533", precio: 0 },
+        { nombre: "TUERCA 3/4\"", descripcion: "", codigo: "3534", precio: 0 },
+        { nombre: "TUERCA 1\"", descripcion: "", codigo: "3535", precio: 0 },
+        { nombre: "VALVULA ESCLUSA 1/2\"plastica", descripcion: "", codigo: "3536", precio: 0 },
+        { nombre: "VALVULA DE RETENCION 1/2\" PLASTICA C/FILTRO", descripcion: "", codigo: "3537", precio: 0 },
+        { nombre: "VALVULA DE RETENCION 3/4\" PLASTICA C/FILTRO", descripcion: "", codigo: "3538", precio: 0 },
+        { nombre: "VALVULA DE RETENCION 1\" PLASTICA C/FILTRO", descripcion: "", codigo: "3539", precio: 0 },
+        { nombre: "VALVULA DE RETENCION 1/2\" METALICA", descripcion: "", codigo: "3540", precio: 0 },
+        { nombre: "VALVULA DE RETENCION 3/4\" METALICA", descripcion: "", codigo: "3541", precio: 0 },
+        { nombre: "VALVULA DE RETENCION 1\" METALICA", descripcion: "", codigo: "3542", precio: 0 },
+        { nombre: "VALVULA ESF.FUSION 1/2\"", descripcion: "", codigo: "3543", precio: 0 },
+        { nombre: "VALVULA ESF.FUSION 3/4\"", descripcion: "", codigo: "3544", precio: 0 },
+        { nombre: "VALVULA ESF.FUSION 1\"", descripcion: "", codigo: "3545", precio: 0 },
+        { nombre: "VALVULA ESF.FUSION MINI 1/2\" MH", descripcion: "", codigo: "3546", precio: 0 },
+        { nombre: "VALVULA ESF.FUSION MINI 3/4\" MH", descripcion: "", codigo: "3547", precio: 0 },
+        { nombre: "VALVULA ESF.FUSION MINI 1\" MH", descripcion: "", codigo: "3548", precio: 0 },
+        // Hoja "Hoja1" (productos de limpieza y alimentos)
+        
+    ];
+
+    // ===================== ESTADO =====================
+    let carrito = [];
+    let productosFiltrados = [...productosData];
+
+    // ===================== FUNCIONES =====================
+    function getImagenPath(codigo) {
+        return `C:\\Users\\W10\\Desktop\\PhoneBackup\\camSeg\\${codigo}.jpg`;
+    }
+
+    function getImagenHTML(producto) {
+        const ruta = getImagenPath(producto.codigo);
+        return `<img src="${ruta}" alt="${producto.nombre}" onerror="this.parentElement.innerHTML='<div class=\\'sin-img\\'>🖼️ Sin imagen</div>'">`;
+    }
+
+    function renderizarProductos() {
+        const grid = document.getElementById('grid-productos');
+        const contador = document.getElementById('contador');
+        grid.innerHTML = '';
+        contador.textContent = `${productosFiltrados.length} productos`;
+
+        if (productosFiltrados.length === 0) {
+            grid.innerHTML = '<div class="sin-resultados">🔍 No se encontraron productos. Prueba con otra búsqueda.</div>';
+            return;
+        }
+
+        productosFiltrados.forEach((p, index) => {
+            const div = document.createElement('div');
+            div.className = 'producto';
+            div.dataset.index = index;
+
+            const enCarrito = carrito.find(item => item.codigo === p.codigo);
+            const cantidadEnCarrito = enCarrito ? enCarrito.cantidad : 0;
+
+            div.innerHTML = `
+                ${getImagenHTML(p)}
+                <div class="info">
+                    <div class="nombre">${p.nombre}</div>
+                    <div class="codigo">Código: ${p.codigo}</div>
+                    ${p.descripcion ? `<div style="font-size:0.75em;color:#555;">${p.descripcion}</div>` : ''}
+                    <div class="precio">$${p.precio.toFixed(2)}</div>
+                </div>
+                <div class="acciones">
+                    <input type="number" id="cant-${index}" min="0" max="999" value="${cantidadEnCarrito || 0}" />
+                    <button class="btn-agregar" onclick="agregarAlCarrito(${index})">➕ Agregar</button>
+                </div>
+            `;
+            grid.appendChild(div);
+        });
+    }
+
+    function filtrarProductos() {
+        const termino = document.getElementById('buscador').value.toLowerCase().trim();
+        if (termino === '') {
+            productosFiltrados = [...productosData];
+        } else {
+            productosFiltrados = productosData.filter(p =>
+                p.nombre.toLowerCase().includes(termino) ||
+                (p.descripcion && p.descripcion.toLowerCase().includes(termino)) ||
+                p.codigo.includes(termino)
+            );
+        }
+        renderizarProductos();
+    }
+
+    function agregarAlCarrito(index) {
+        const input = document.getElementById(`cant-${index}`);
+        if (!input) return;
+        const cantidad = parseInt(input.value) || 0;
+        if (cantidad <= 0) {
+            alert('Ingresa una cantidad válida (mayor a 0)');
+            return;
+        }
+
+        const producto = productosFiltrados[index];
+        const existente = carrito.find(item => item.codigo === producto.codigo);
+        if (existente) {
+            existente.cantidad = cantidad;
+        } else {
+            carrito.push({ ...producto, cantidad });
+        }
+        actualizarCarrito();
+        renderizarProductos(); // Actualiza los inputs
+    }
+
+    function eliminarDelCarrito(codigo) {
+        carrito = carrito.filter(item => item.codigo !== codigo);
+        actualizarCarrito();
+        renderizarProductos();
+    }
+
+    function actualizarCarrito() {
+        const contenedor = document.getElementById('carrito-contenido');
+        const totalSpan = document.getElementById('carrito-total');
+        const cantidadSpan = document.getElementById('carrito-cantidad');
+        let total = 0;
+        let html = '';
+
+        if (carrito.length === 0) {
+            contenedor.innerHTML = '<div class="carrito-vacio">No hay productos en el carrito</div>';
+            totalSpan.textContent = 'Total: $0.00';
+            cantidadSpan.textContent = '0';
+            return;
+        }
+
+        carrito.forEach(item => {
+            const subtotal = item.cantidad * item.precio;
+            total += subtotal;
+            html += `
+                <div class="carrito-item">
+                    <span class="item-nombre">${item.nombre} <span style="color:#888;font-size:0.8em;">x${item.cantidad}</span></span>
+                    <span class="item-precio">$${subtotal.toFixed(2)}</span>
+                    <button class="item-eliminar" onclick="eliminarDelCarrito('${item.codigo}')">✕</button>
+                </div>
+            `;
+        });
+
+        contenedor.innerHTML = html;
+        totalSpan.textContent = `Total: $${total.toFixed(2)}`;
+        cantidadSpan.textContent = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+    }
+
+    function vaciarCarrito() {
+        if (carrito.length === 0) return;
+        if (!confirm('¿Vaciar todo el carrito?')) return;
+        carrito = [];
+        actualizarCarrito();
+        renderizarProductos();
+    }
+
+    function generarMensaje() {
+        if (carrito.length === 0) {
+            alert('❌ El carrito está vacío. Agrega productos primero.');
+            return null;
+        }
+
+        let mensaje = '📦 *NUEVO PEDIDO*\n\n';
+        let total = 0;
+
+        carrito.forEach(item => {
+            const subtotal = item.cantidad * item.precio;
+            total += subtotal;
+            mensaje += `🛒 *${item.nombre}*\n`;
+            mensaje += `   Código: ${item.codigo}\n`;
+            if (item.descripcion) mensaje += `   Descripción: ${item.descripcion}\n`;
+            mensaje += `   Cantidad: ${item.cantidad} x $${item.precio.toFixed(2)} = *$${subtotal.toFixed(2)}*\n\n`;
+        });
+
+        mensaje += `━━━━━━━━━━━━━━━━\n`;
+        mensaje += `💰 *TOTAL: $${total.toFixed(2)}*\n`;
+        mensaje += `━━━━━━━━━━━━━━━━\n`;
+        mensaje += `\n📱 Pedido generado desde el formulario.`;
+
+        return mensaje;
+    }
+
+    function enviarWhatsApp() {
+        const mensaje = generarMensaje();
+        if (!mensaje) return;
+
+        const numero = '2616549912'; // Cambia este número por el tuyo
+        const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+        window.open(url, '_blank');
+    }
+
+    // ===================== INICIO =====================
+    renderizarProductos();
+    actualizarCarrito();
+</script>
+</body>
+</html>
